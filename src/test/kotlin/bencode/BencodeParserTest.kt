@@ -31,4 +31,11 @@ class BencodeParserTest {
     fun rejectsTruncatedInput() {
         assertFailsWith<IllegalArgumentException> { BencodeParser("li42e").parse() }
     }
+
+    @Test
+    fun parsesBinaryString() {
+        val raw = byteArrayOf(0, -1, 10, 127)
+        val input = "4:".toByteArray() + raw
+        assertEquals(BString(raw), BencodeParser(input).parse())
+    }
 }
