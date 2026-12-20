@@ -15,5 +15,6 @@ data class BString(val bytes: ByteArray) : Bencode{
 
     override fun toString(): String = "BString(value=${asText()})"
 }
+
 data class BList(val items: List<Bencode>) : Bencode
 data class BDict(val entries: Map<String, Bencode>) : Bencode

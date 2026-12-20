@@ -12,7 +12,6 @@ fun main(args: Array<String> ) {
     val root = parser.parse() as BDict
     val info = root.entries["info"] as BDict
     println(info.entries.keys)
-
     println("Tracker: " + (root.entries["announce"] as? BString)?.asText())
     println("Name:    " + (info.entries["name"] as? BString)?.asText())
     val files = info.entries["files"] as? BList
@@ -21,4 +20,12 @@ fun main(args: Array<String> ) {
     println("Pieces:  " + (info.entries["pieces"] as BString).bytes.size / 20)
     val hash = MessageDigest.getInstance("SHA-1").digest(parser.infoBytes())
     println("Info hash: " + hash.joinToString("") { "%02x".format(it) })
+
+    val tracker = (root.entries["announce"] as BString).asText()
+    println(announce(tracker, hash, total ?:0L))
+
+    val reply = announce(tracker, hash, total ?:0L) as BDict
+    val peers = parsePeers((reply.entries["peers"] as BString).bytes)
+    println("Got ${peers.size} peers")
+    peers.take(5).forEach { println(it) }
 }
