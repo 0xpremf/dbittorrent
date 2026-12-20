@@ -5,6 +5,11 @@ class BencodeParser(private val input: ByteArray) {
 
     private var pos = 0
 
+    var infoStart = -1
+        private set
+    var infoEnd = -1
+        private set
+
     fun parse(): Bencode {
         val value = parseValue()
         require(pos == input.size) { "Trailing data at position $pos" }
@@ -25,6 +30,11 @@ class BencodeParser(private val input: ByteArray) {
 
     private fun asciiText(from: Int, to: Int): String =
         String(input, from, to - from, Charsets.UTF_8)
+
+    fun infoBytes(): ByteArray {
+        check(infoStart != -1) { "No 'info' dic was parsed." }
+        return input.copyOfRange(infoStart, infoEnd)
+    }
 
     private fun parseValue(): Bencode = when (peek()) {
         'i' -> BInt(parseInt())
@@ -68,7 +78,12 @@ class BencodeParser(private val input: ByteArray) {
         val entries = linkedMapOf<String, Bencode>()
         while (peek() != 'e') {
             val key = String(parseBytes(), Charsets.UTF_8)
+            val valueStart = pos
             entries[key] = parseValue()
+            if(key=="info" && infoStart==-1 ) {
+                infoStart = valueStart
+                infoEnd = pos
+            }
         }
         pos++                                       // skip 'e'
         return BDict(entries)

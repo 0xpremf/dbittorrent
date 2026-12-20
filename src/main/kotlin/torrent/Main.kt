@@ -4,12 +4,13 @@ import bencode.BDict
 import bencode.*
 import bencode.BencodeParser
 import java.io.File
+import java.security.MessageDigest
 
 fun main(args: Array<String> ) {
     val bytes = File(args[0]).readBytes()
-    val root = BencodeParser(bytes).parse() as BDict
+    val parser = BencodeParser(bytes)
+    val root = parser.parse() as BDict
     val info = root.entries["info"] as BDict
-
     println(info.entries.keys)
 
     println("Tracker: " + (root.entries["announce"] as? BString)?.asText())
@@ -18,4 +19,6 @@ fun main(args: Array<String> ) {
     val total: Long? = files?.items?.sumOf { ((it as BDict).entries["length"] as BInt).value } ?: (info.entries["total"] as? BInt)?.value
     println("Size: $total  bytes")
     println("Pieces:  " + (info.entries["pieces"] as BString).bytes.size / 20)
+    val hash = MessageDigest.getInstance("SHA-1").digest(parser.infoBytes())
+    println("Info hash: " + hash.joinToString("") { "%02x".format(it) })
 }
